@@ -1,0 +1,61 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git commit --no-verify:*)",
+      "Edit(.git/**)",
+      "Write(.git/**)",
+      "Edit(**/.gitconfig)",
+      "Write(**/.gitconfig)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=$(for c in python3 python; do \"$c\" -c \"\" >/dev/null 2>&1 && { command -v \"$c\"; break; }; done); [ -n \"$P\" ] || { echo \"Python introuvable : garde-fou inactif, action bloquée. Installe Python 3.\" >&2; exit 2; }; \"$P\" \"$CLAUDE_PROJECT_DIR/.claude/scripts/lanes.py\" guard"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=$(for c in python3 python; do \"$c\" -c \"\" >/dev/null 2>&1 && { command -v \"$c\"; break; }; done); [ -n \"$P\" ] || { echo \"Python introuvable : garde-fou inactif, action bloquée. Installe Python 3.\" >&2; exit 2; }; \"$P\" \"$CLAUDE_PROJECT_DIR/.claude/scripts/git_guard.py\" "
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=$(for c in python3 python; do \"$c\" -c \"\" >/dev/null 2>&1 && { command -v \"$c\"; break; }; done); [ -n \"$P\" ] || exit 0; \"$P\" \"$CLAUDE_PROJECT_DIR/.claude/scripts/collab.py\" start",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=$(for c in python3 python; do \"$c\" -c \"\" >/dev/null 2>&1 && { command -v \"$c\"; break; }; done); [ -n \"$P\" ] || exit 0; \"$P\" \"$CLAUDE_PROJECT_DIR/.claude/scripts/collab.py\" prompt",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
