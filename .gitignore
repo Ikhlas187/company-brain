@@ -1,9 +1,31 @@
-.lanes/
-.claude/worktrees/
+# Dépendances
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+.next/
+out/
+.vercel/
+coverage/
+
+# Environnement (secrets) : seul .env.example est commité
 .env*
 !.env.example
-node_modules/
-dist/
-.vercel/
+
+# Logs
 *.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Éditeurs et systèmes
+.vscode/*
+!.vscode/extensions.json
+.idea/
 .DS_Store
+Thumbs.db
+
+# Collaboration Claude Code
+.lanes/
+.claude/worktrees/
